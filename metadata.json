@@ -1,0 +1,7 @@
+{
+  "name": "AI Photo Booth",
+  "description": "Take pictures with your webcam and edit them with AI using text prompts. Apply fun filters, professional styles, and more with the power of Gemini.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

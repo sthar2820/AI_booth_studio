@@ -1,0 +1,180 @@
+/* Hand Gesture Mode Styles */
+
+/* Gesture canvas overlay */
+.gesture-canvas-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Gesture detection pulse animation */
+@keyframes gesture-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+}
+
+.gesture-active {
+  animation: gesture-pulse 2s ease-in-out infinite;
+}
+
+/* Hand detected flash effect */
+@keyframes hand-detected-flash {
+  0% {
+    background-color: rgba(0, 255, 0, 0);
+    transform: scale(1);
+  }
+  50% {
+    background-color: rgba(0, 255, 0, 0.3);
+    transform: scale(1.02);
+  }
+  100% {
+    background-color: rgba(0, 255, 0, 0);
+    transform: scale(1);
+  }
+}
+
+.hand-detected-flash {
+  animation: hand-detected-flash 0.6s ease-out;
+}
+
+/* Gesture status badge */
+.gesture-status-badge {
+  backdrop-filter: blur(8px);
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translate(-50%, -100%);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+/* Hand tracking overlay styles */
+.hand-landmark-dot {
+  fill: #ff00ff;
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+
+.hand-connection-line {
+  stroke: #00ff00;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Gesture mode button glow effect */
+.gesture-mode-active {
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.5),
+              0 0 40px rgba(168, 85, 247, 0.3);
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.5),
+                0 0 40px rgba(168, 85, 247, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(168, 85, 247, 0.7),
+                0 0 60px rgba(168, 85, 247, 0.5);
+  }
+}
+
+/* Hand icon animation */
+.hand-icon-wave {
+  animation: wave 1s ease-in-out infinite;
+  transform-origin: 70% 70%;
+}
+
+@keyframes wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  10%, 30% {
+    transform: rotate(14deg);
+  }
+  20%, 40% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+  60% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Gesture cooldown indicator */
+.gesture-cooldown {
+  position: relative;
+  overflow: hidden;
+}
+
+.gesture-cooldown::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.3));
+  animation: cooldown-progress 5s linear;
+}
+
+@keyframes cooldown-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* Accessibility - reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .gesture-active,
+  .gesture-mode-active,
+  .hand-icon-wave {
+    animation: none;
+  }
+  
+  .hand-detected-flash {
+    animation: none;
+    background-color: rgba(0, 255, 0, 0.2);
+  }
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  .gesture-status-badge {
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .hand-landmark-dot {
+    stroke-width: 2;
+  }
+  
+  .hand-connection-line {
+    stroke-width: 3;
+  }
+  
+  .gesture-mode-active {
+    border: 3px solid #a855f7;
+  }
+}

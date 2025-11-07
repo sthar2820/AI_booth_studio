@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Photo Booth</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/gesture.css">
+<script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.28.0",
+    "@mediapipe/hands": "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/+esm",
+    "@mediapipe/camera_utils": "https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675465747/+esm",
+    "@mediapipe/drawing_utils": "https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1620248257/+esm",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0"
+  }
+}
+</script>
+  <style>
+    /* Metallic Sign Style */
+    .metallic-sign {
+      background: linear-gradient(165deg, #5e6369 0%, #3a3f44 3%, #4a4f54 7%, #5e6369 10%, #3a3f44 25%, #6e7379 50%, #4a4f54 90%, #2a2f34 100%);
+      border: 2px solid #8e9399;
+      border-radius: 1rem; /* metallic sign keeps rounded corners */
+      padding: 1rem 3rem;
+    }
+
+    .metallic-sign h1 {
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    /* Golden Metallic Sign Style */
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .golden-metallic-sign {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(165deg, #fceabb 0%, #f8b500 3%, #c99839 7%, #fceabb 10%, #b8860b 25%, #fadf7f 50%, #c99839 90%, #8b4513 100%);
+      border: 2px solid #fadf7f;
+      border-radius: 1.25rem;
+      padding: 1rem 2rem 1rem 2rem;
+    }
+
+    .golden-metallic-sign::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+      /* animation: shimmer 8s infinite linear; */
+      transform: translateX(-100%);
+    }
+
+    .golden-metallic-sign h1 {
+      font-family: 'Great Vibes', 'Georgia', serif;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+      padding: 2rem 2rem .5rem 2rem;
+      position: relative;
+    }
+
+    .golden-metallic-sign h1::before {
+        left: -3.5rem;
+    }
+    .golden-metallic-sign h1::after {
+        right: -3.5rem;
+    }
+    
+    .golden-metallic-sign p {
+      font-family: 'Times New Roman', 'Georgia', serif;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+
+    /* Snow effect for theme button */
+    @keyframes snow {
+      0% {transform: translateY(0);}
+      100% {transform: translateY(650px);} /* Needs to be larger than button height */
+    }
+
+    .snow-effect::before,
+    .snow-effect::after {
+      content: '';
+      position: absolute;
+      top: -650px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: white;
+      border-radius: 50%;
+      animation-name: snow;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    /* Smaller, slower flakes in the background */
+    .snow-effect::before {
+        width: 2px;
+        height: 2px;
+        box-shadow: 100px 10px #FFF, 200px 50px #FFF, 300px 20px #FFF, 400px 80px #FFF, 50px 120px #FFF, 150px 180px #FFF, 250px 150px #FFF, 350px 220px #FFF, 450px 250px #FFF, 25px 300px #FFF, 125px 350px #FFF, 225px 320px #FFF, 325px 480px #FFF, 425px 440px #FFF, 75px 500px #FFF, 175px 450px #FFF, 275px 520px #FFF, 375px 580px #FFF, 475px 540px #FFF;
+        animation-duration: 20s;
+        animation-delay: -5s;
+    }
+
+    /* Larger, faster flakes in the foreground */
+    .snow-effect::after {
+        width: 3px;
+        height: 3px;
+        box-shadow: 80px 30px #FFF, 180px 0px #FFF, 280px 60px #FFF, 380px 40px #FFF, 30px 150px #FFF, 130px 110px #FFF, 230px 200px #FFF, 330px 180px #FFF, 430px 140px #FFF, 10px 250px #FFF, 110px 280px #FFF, 210px 330px #FFF, 310px 400px #FFF, 410px 470px #FFF, 60px 550px #FFF;
+        animation-duration: 12s;
+    }
+
+    /* Performant Fullscreen Snowfall */
+    @keyframes snowfall-anim-perf {
+      0% { transform: translateY(-100vh) translateX(0); }
+      100% { transform: translateY(100vh) translateX(5vw); }
+    }
+
+    .snow-layer-perf {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      animation-name: snowfall-anim-perf;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      will-change: transform;
+      transition: filter 0.3s ease-out; /* Add a smooth transition for the blur */
+    }
+
+    .snow-layer-perf.layer-1-perf {
+      width: 1px;
+      height: 1px;
+      background: transparent;
+      box-shadow: 1232px -43px #FFF, 1370px 13px #FFF, 1222px 28px #FFF, 1887px 55px #FFF, 145px 73px #FFF, 1756px 95px #FFF, 65px 127px #FFF, 617px 152px #FFF, 1283px 153px #FFF, 893px 167px #FFF, 1215px 223px #FFF, 1746px 242px #FFF, 1464px 260px #FFF, 1395px 276px #FFF, 143px 292px #FFF, 1515px 337px #FFF, 1018px 348px #FFF, 182px 363px #FFF, 946px 376px #FFF, 1061px 395px #FFF, 1502px 421px #FFF, 1145px 470px #FFF, 129px 473px #FFF, 452px 505px #FFF, 86px 514px #FFF, 936px 531px #FFF, 1809px 534px #FFF, 1439px 559px #FFF, 109px 584px #FFF, 1424px 601px #FFF, 545px 610px #FFF, 1195px 621px #FFF, 1969px 623px #FFF, 1537px 629px #FFF, 321px 648px #FFF, 1060px 655px #FFF, 1752px 661px #FFF, 762px 669px #FFF, 1335px 673px #FFF, 659px 683px #FFF, 106px 729px #FFF, 1032px 753px #FFF, 1198px 755px #FFF, 1726px 756px #FFF, 174px 763px #FFF, 1103px 767px #FFF, 345px 774px #FFF, 532px 792px #FFF, 1025px 815px #FFF, 1729px 829px #FFF, 35px 843px #FFF, 34px 852px #FFF, 1634px 856px #FFF, 1065px 868px #FFF, 213px 881px #FFF, 1419px 906px #FFF, 1559px 921px #FFF, 182px 957px #FFF, 1303px 982px #FFF;
+      animation-duration: 25s;
+      animation-delay: -10s;
+      filter: blur(1.5px);
+    }
+
+    .snow-layer-perf.layer-2-perf {
+      width: 2px;
+      height: 2px;
+      background: transparent;
+      box-shadow: 1918px 24px #FFF, 842px 70px #FFF, 1400px 105px #FFF, 477px 119px #FFF, 1275px 145px #FFF, 25px 153px #FFF, 101px 188px #FFF, 1553px 233px #FFF, 1568px 257px #FFF, 888px 274px #FFF, 1909px 281px #FFF, 1845px 311px #FFF, 513px 323px #FFF, 103px 338px #FFF, 1738px 343px #FFF, 1452px 346px #FFF, 143px 361px #FFF, 1300px 398px #FFF, 1222px 424px #FFF, 1032px 441px #FFF, 1696px 442px #FFF, 521px 456px #FFF, 1205px 470px #FFF, 1152px 489px #FFF, 1599px 499px #FFF, 1436px 506px #FFF, 116px 524px #FFF, 808px 578px #FFF, 1604px 591px #FFF, 1029px 621px #FFF, 831px 638px #FFF, 252px 643px #FFF, 1413px 664px #FFF, 1143px 671px #FFF, 574px 690px #FFF, 292px 709px #FFF, 1454px 725px #FFF, 81px 752px #FFF, 179px 759px #FFF, 1303px 774px #FFF, 401px 791px #FFF, 915px 819px #FFF, 1084px 843px #FFF, 439px 852px #FFF, 105px 856px #FFF, 1318px 901px #FFF, 1834px 938px #FFF, 137px 941px #FFF, 1208px 973px #FFF;
+      animation-duration: 15s;
+      animation-delay: -5s;
+      filter: blur(0.5px);
+    }
+
+    .snow-layer-perf.layer-3-perf {
+      width: 3px;
+      height: 3px;
+      background: transparent;
+      box-shadow: 1056px -42px #FFF, 199px 12px #FFF, 107px 111px #FFF, 1656px 143px #FFF, 188px 174px #FFF, 1583px 213px #FFF, 989px 249px #FFF, 127px 305px #FFF, 1024px 311px #FFF, 1630px 312px #FFF, 164px 346px #FFF, 1488px 352px #FFF, 1121px 360px #FFF, 1686px 373px #FFF, 1785px 411px #FFF, 42px 423px #FFF, 1515px 443px #FFF, 592px 472px #FFF, 1303px 490px #FFF, 1430px 530px #FFF, 140px 544px #FFF, 104px 556px #FFF, 1237px 608px #FFF, 135px 633px #FFF, 108px 656px #FFF, 1614px 668px #FFF, 128px 707px #FFF, 1221px 710px #FFF, 1058px 739px #FFF, 117px 771px #FFF, 874px 791px #FFF, 115px 813px #FFF, 187px 855px #FFF, 1332px 888px #FFF, 198px 903px #FFF, 1079px 925px #FFF, 181px 956px #FFF;
+      animation-duration: 8s;
+      animation-delay: -2s;
+    }
+
+    .snow-blur-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backdrop-filter: blur(0px);
+      transition: backdrop-filter 0.3s ease-out;
+      will-change: backdrop-filter;
+      z-index: 1; /* Sits on top of snow layers within the same container */
+    }
+
+    /* Falling Snowflakes Animation */
+    .falling-snowflake-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .falling-snowflake {
+      position: absolute;
+      top: 0;
+      left: 0;
+      fill: none;
+      stroke: white;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
+      will-change: transform, opacity;
+      opacity: 0;
+      transform: translate(var(--start-x), var(--start-y)) rotate(var(--start-rot)) scale(var(--scale));
+      animation-name: fall, melt;
+      animation-timing-function: linear, ease-in;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes fall {
+      to {
+        opacity: 1;
+        transform: translate(var(--end-x), var(--end-y)) rotate(var(--end-rot)) scale(var(--scale));
+      }
+    }
+    @keyframes melt {
+      to {
+        opacity: 0;
+        transform: translate(var(--end-x), var(--end-y)) rotate(var(--end-rot)) scale(0.1);
+      }
+    }
+  </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-gray-900 text-white">
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
